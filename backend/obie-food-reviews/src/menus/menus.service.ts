@@ -78,15 +78,16 @@ export class MenusService {
      * Ingests weekly menus from AVI API into the database.
      * Fetches breakfast, lunch, and dinner menus for Stevenson dining hall,
      * groups items by date, and upserts into menu_snapshots and menu_items tables.
+     * @param date - Any date in the week to ingest (default: today)
      * @returns {{ status: 'ingested' }} Success status object
      * @throws Error if any database operation fails
      */
-    async ingestWeekMenus() {
+    async ingestWeekMenus(date: Date = new Date()) {
         const meals: Meal[] = ['breakfast', 'lunch', 'dinner'];
         const diningHall = "Stevenson";
         
         for (const meal of meals) {
-            const items = await this.fetchMenus(meal, new Date());
+            const items = await this.fetchMenus(meal, date);
             console.log(`Fetched ${items?.length} items for ${meal}`);
 
             const itemsByDate: Record<string, any[]> = {};

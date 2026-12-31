@@ -36,12 +36,13 @@ export class MenusController {
      * Ingest weekly menus from external source into the database.
      * Protected endpoint - requires valid INGEST_SECRET token.
      * @param req - Express request with Authorization header
+     * @param date - Optional YYYY-MM-DD; ingests the week containing this date instead of the current week
      * @returns Ingested menu data
      * @throws UnauthorizedException if Bearer token doesn't match INGEST_SECRET
      * @route POST /menus/ingest
      */
     @Post('ingest')
-    async ingestMenus(@Req() req: Request) {
+    async ingestMenus(@Req() req: Request, @Query('date') date?: string) {
         const auth = req.headers.authorization ?? '';
         const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
 
@@ -49,6 +50,15 @@ export class MenusController {
             throw new UnauthorizedException('Bad ingest secret');
         }
 
-        return this.menusService.ingestWeekMenus();
+        let target: Date | undefined;
+        if (date) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+            if (!m) {
+                throw new BadRequestException('date must be YYYY-MM-DD');
+            }
+            target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        }
+
+        return this.menusService.ingestWeekMenus(target);
     }
 }
