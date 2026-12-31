@@ -197,10 +197,15 @@ export class MenusService {
             .eq('dining_hall', diningHall)
             .eq('meal', meal)
             .eq('served_date', servedDate)
-            .single();
+            .maybeSingle();
 
         if (error) {
             throw error;
+        }
+
+        // no menu ingested for this hall/meal/date (e.g. break, weekend, not yet ingested)
+        if (!data) {
+            return { snapshot: null, stations: [] };
         }
 
         // change the return logic so the the endpoint returns a complete, structured menu
