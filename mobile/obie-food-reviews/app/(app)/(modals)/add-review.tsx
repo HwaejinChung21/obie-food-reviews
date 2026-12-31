@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase.client';
 import OptionPickerModal from '@/components/OptionPickerModal';
 import OptionPicker from '@/components/OptionPicker';
 import MenuItemPickerModal from '@/components/MenuItemPickerModal';
-import { useRouter } from 'expo-router';
+import { goBackOr } from '@/lib/navigation';
 
 type Meal = "breakfast" | "lunch" | "dinner";
 
@@ -113,7 +113,6 @@ async function submitReview(params: {
  * Allows users to select dining hall, date, meal, menu item, and provide a rating with optional description.
  */
 export default function AddReview() {
-	const router = useRouter();
     const [hall, setHall] = useState<string>('');
     const [meal, setMeal] = useState<Meal | null>(null);
     const [servedDate, setServedDate] = useState<string | null>(null);
@@ -284,7 +283,7 @@ export default function AddReview() {
 							} else {
 								Alert.alert('Success', 'Your review has been submitted');
 							}
-							router.back();
+							goBackOr('/(app)/(tabs)/feed');
 						
 						} catch (error: any) {
 							if (Platform.OS === 'web') {

@@ -23,7 +23,10 @@ type ReviewCardProps = {
  * Formats a date string into a readable format (e.g., "Feb 6, 2026").
  */
 function formatDate(dateStr: string): string {
-    const date = new Date(dateStr);
+    // "YYYY-MM-DD" would be parsed as UTC midnight and shown a day early west of UTC,
+    // so build the date in local time instead.
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+    const date = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(dateStr);
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 

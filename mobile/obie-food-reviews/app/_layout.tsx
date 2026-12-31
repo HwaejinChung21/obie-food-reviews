@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { Stack, Redirect, usePathname } from "expo-router";
+import { Stack, Redirect, useSegments } from "expo-router";
 import { supabase } from "@/lib/supabase.client";
 import { View, ActivityIndicator, StatusBar } from "react-native";
 import "./global.css"
 
 /**
  * Root layout that manages authentication state and routing.
- * Redirects unauthenticated users to login, authenticated users to feed.
- * Handles special case for password reset flow (update-password route).
+ * Signed-out users on an app screen are sent to login; signed-in users on an auth
+ * screen are sent to the feed. Any other route renders as requested, so reloads and
+ * direct links keep their page. reset-password (Change Password) and update-password
+ * (password reset email link) are allowed while signed in.
  */
 export default function RootLayout() {
   const [checked, setChecked] = useState(false);
   const [hasSession, setHasSession] = useState(false);
-  const pathname = usePathname();
+  const segments = useSegments();
 
   useEffect(() => {
     // Check session once
@@ -48,19 +50,9 @@ export default function RootLayout() {
     );
   }
 
-  // Allow update-password page regardless of auth state (for password reset flow)
-  const isUpdatePasswordRoute = pathname === "/update-password";
-  if (isUpdatePasswordRoute) {
-    return (
-      <>
-        <StatusBar barStyle="dark-content" />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(app)" />
-        </Stack>
-      </>
-    );
-  }
+  const inAuthGroup = segments[0] === "(auth)";
+  const authScreen = segments[1] as string | undefined;
+  const allowedWhileSignedIn = authScreen === "reset-password" || authScreen === "update-password";
 
   return (
       <>
@@ -70,12 +62,8 @@ export default function RootLayout() {
           <Stack.Screen name="(app)" />
         </Stack>
 
-        {!hasSession ? (
-          <Redirect href="/(auth)/login" />
-        ) : (
-          // Only redirect to feed if we are at the very root index
-          <Redirect href="/(app)/(tabs)/feed" />
-        )}
+        {!hasSession && !inAuthGroup && <Redirect href="/(auth)/login" />}
+        {hasSession && inAuthGroup && !allowedWhileSignedIn && <Redirect href="/(app)/(tabs)/feed" />}
       </>
   );
 }

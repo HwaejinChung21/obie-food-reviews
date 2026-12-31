@@ -2,7 +2,7 @@ import { View, Text, Alert, Image, TextInput, Pressable, TouchableWithoutFeedbac
 import React, { useState } from 'react'
 import { supabase } from '../../lib/supabase.client';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { goBackOr } from '@/lib/navigation';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 /**
@@ -16,7 +16,6 @@ export default function SignUp() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [confirmPassword, setConfirmPassword] = useState('');
-    const router = useRouter();
 
     async function signUpWithEmail() {
         setLoading(true)
@@ -70,7 +69,7 @@ return (
 
                 {/* Back Button */}
                 <Pressable 
-                    onPress={() => router.back()}
+                    onPress={() => goBackOr('/(auth)/login')}
                     className="absolute top-4 left-4 z-10"
                 >
                     <Ionicons name="arrow-back" size={28} color="#fff" />

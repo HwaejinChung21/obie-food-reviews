@@ -13,6 +13,7 @@ import { supabase } from "../../lib/supabase.client";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/build/Ionicons";
 import { useRouter } from "expo-router";
+import { goBackOr } from "@/lib/navigation";
 
 /**
  * Password update screen accessed via reset email link.
@@ -43,10 +44,14 @@ export default function UpdatePassword() {
     setLoading(false);
 
     if (error) {
+      // No session means the reset link was missing, already used, or expired.
+      const message = error.name === "AuthSessionMissingError"
+        ? "This password reset link is invalid or has expired. Please request a new one."
+        : "Error: " + error.message;
       if (Platform.OS === 'web') {
-        window.alert("Error: " + error.message);
+        window.alert(message);
       } else {
-        Alert.alert("Error: " + error.message);
+        Alert.alert(message);
       }
     } else {
       if (Platform.OS === 'web') {
@@ -76,7 +81,7 @@ export default function UpdatePassword() {
                 <View className="flex-1 items-center">
                 {/* Back Button */}
                 <Pressable
-                    onPress={() => router.back()}
+                    onPress={() => goBackOr("/(auth)/login")}
                     className="absolute top-4 left-4 z-10"
                 >
                     <Ionicons name="arrow-back" size={28} color="#fff" />
