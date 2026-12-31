@@ -1,6 +1,6 @@
 import { View, Text, Pressable, TextInput, TouchableWithoutFeedback, Keyboard, KeyboardAvoidingView, Platform, Alert, Touchable } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import { API_BASE_URL } from '@/config/api';
+import { API_BASE_URL, DEMO_DATE } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase.client';
 import OptionPickerModal from '@/components/OptionPickerModal';
@@ -40,6 +40,14 @@ function formatDate(d: Date) {
 }
 
 /**
+ * Returns the date the picker counts back from: DEMO_DATE if set and valid, otherwise today.
+ */
+function getAnchorDate(): Date {
+    const m = DEMO_DATE ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(DEMO_DATE) : null;
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date();
+}
+
+/**
  * Builds an array of date options for the last N days, formatted for display and API usage.
  * This is necessary so that users can select menu items from the last week
  * @param n - Number of days to include in the options
@@ -47,7 +55,7 @@ function formatDate(d: Date) {
  */
 function buildLastNDaysOptions(n: number): DateOption[] {
     const options: DateOption[] = [];
-    const today = new Date();
+    const today = getAnchorDate();
 
     for (let i = 0; i < n; i++) {
         const d = new Date(today);
