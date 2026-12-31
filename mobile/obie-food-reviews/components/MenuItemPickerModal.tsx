@@ -1,4 +1,5 @@
 import React from "react";
+import { webColumn } from '@/config/layout';
 import { Modal, Pressable, Text, ActivityIndicator, SectionList } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -34,7 +35,7 @@ export default function MenuItemPickerModal(props: {
                 {/* white sheet area, a pressable to stop outer press from firing*/}
                 <Pressable 
                     className="bg-white rounded-t-2xl p-4" 
-                    style={{ maxHeight: '60%' }}
+                    style={[{ maxHeight: '60%' }, webColumn]}
                     onPress={() => {}}>
                     <Text className="text-lg font-semibold text-gray-900 mb-3">{title}</Text>
 

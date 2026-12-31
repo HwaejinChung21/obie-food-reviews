@@ -1,4 +1,4 @@
-import { View, Text, Pressable, TextInput, TouchableWithoutFeedback, Keyboard, KeyboardAvoidingView, Platform, Alert, Touchable } from 'react-native'
+import { View, Text, Pressable, TextInput, TouchableWithoutFeedback, Keyboard, KeyboardAvoidingView, Platform, Alert, ScrollView } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { API_BASE_URL, DEMO_DATE } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
@@ -175,6 +175,9 @@ export default function AddReview() {
     
     return (
         <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+            {/* Scrolls when the screen is too short for the whole form (e.g. short laptop windows),
+                so the submit button never overlaps the description box. */}
+            <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
             <OptionPicker
 				label="Dining Hall"
 				options={DINING_HALL_OPTIONS}
@@ -300,6 +303,7 @@ export default function AddReview() {
 					<Text className="text-white text-center text-lg py-2 font-medium">Submit Review</Text>
 				</Pressable>
 			</View>
+            </ScrollView>
             <OptionPickerModal
 				visible={isHallPickerOpen}
 				title="Select Dining Hall"

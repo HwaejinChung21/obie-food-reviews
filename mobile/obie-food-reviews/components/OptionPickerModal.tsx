@@ -1,6 +1,7 @@
 import React from 'react';
-import { Modal, Pressable, View, Text } from 'react-native';
+import { Modal, Pressable, ScrollView, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { webColumn } from '@/config/layout';
 
 type Option = { label: string; value: string };
 
@@ -23,10 +24,12 @@ export default function OptionPickerModal(props: {
             <Pressable className="flex-1 justify-end" style={{ backgroundColor: 'rgba(0, 0, 0, 0.4)' }} onPress={onClose}>
                 <Pressable 
                     className="bg-white rounded-t-2xl p-4" 
-                    style={{ maxHeight: '60%' }} 
+                    style={[{ maxHeight: '60%' }, webColumn]} 
                     onPress={() => {}}>
                 <Text className="text-lg font-semibold text-gray-900 mb-3">{title}</Text>
 
+                {/* Options scroll so the title and Cancel stay visible on short screens */}
+                <ScrollView style={{ flexShrink: 1 }}>
                 {options.map((option) => {
                     const selected = selectedValue === option.value;
 
@@ -44,6 +47,7 @@ export default function OptionPickerModal(props: {
                     </Pressable>
                     );
                 })}
+                </ScrollView>
 
                 <Pressable onPress={onClose} className="mt-3 py-4 items-center">
                     <Text className="text-base text-gray-700 font-semibold">Cancel</Text>

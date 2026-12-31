@@ -1,7 +1,8 @@
 import { Tabs, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, useWindowDimensions } from 'react-native';
 import { Image } from 'react-native';
+import { useIsDesktopWeb, webColumn, WEB_MAX_WIDTH } from '@/config/layout';
 
 export default function TabLayout() {
     const capitalizeFirst = (str: string) => {
@@ -9,11 +10,16 @@ export default function TabLayout() {
     };
 
     const router = useRouter();
+    // On desktop web the top bar (WebTopBar) has the logo and add button, the tab bar spans
+    // the page with its icons lined up over the centered content column.
+    const isDesktop = useIsDesktopWeb();
+    const { width } = useWindowDimensions();
+    const columnInset = isDesktop ? Math.max(0, (width - WEB_MAX_WIDTH) / 2) : 0;
 
     return (
         <Tabs
             screenOptions={{ 
-                headerShown: true,
+                headerShown: !isDesktop,
                 header: ({ route }) => {
                     const isFeed = route.name === "feed";
 
@@ -49,10 +55,11 @@ export default function TabLayout() {
                         </View>
                     )
             },
-                tabBarStyle: { 
-        
+                tabBarStyle: {
                     borderTopWidth: 1,
+                    paddingHorizontal: columnInset,
                 },
+                sceneStyle: isDesktop ? webColumn : undefined,
                 tabBarActiveTintColor: '#FFC72C',
                 tabBarInactiveTintColor: '#A6192E',
                 tabBarShowLabel: false,
